@@ -1,0 +1,138 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/16/2023  10:24:38  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+D:\KELI5\C51\BIN\BL51.EXE .\Objects\shumaguan.obj TO .\Objects\shumaguan PRINT (.\Listings\shumaguan.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\shumaguan.obj (SHUMAGUAN)
+  D:\KELI5\C51\LIB\C51S.LIB (?C_STARTUP)
+  D:\KELI5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\shumaguan (SHUMAGUAN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0018H     UNIT         ?DT?SHUMAGUAN
+            IDATA   0020H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     0005H     UNIT         ?PR?MAIN?SHUMAGUAN
+                    0008H     0003H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+            CODE    000EH     008CH     UNIT         ?C_C51STARTUP
+            CODE    009AH     0034H     UNIT         ?PR?TIMER0SERVER?SHUMAGUAN
+            CODE    00CEH     0021H     UNIT         ?C_INITSEG
+            CODE    00EFH     001EH     UNIT         ?PR?_SEG_DISPLAY?SHUMAGUAN
+            CODE    010DH     0015H     UNIT         ?PR?TIMER0INIT?SHUMAGUAN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\shumaguan (SHUMAGUAN)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?PR?TIMER0SERVER?SHUMAGUAN
+  +--> ?PR?_SEG_DISPLAY?SHUMAGUAN
+
+*** NEW ROOT ***************************************************
+
+?C_C51STARTUP
+  +--> ?PR?MAIN?SHUMAGUAN
+  +--> ?C_INITSEG
+
+?PR?MAIN?SHUMAGUAN
+  +--> ?PR?TIMER0INIT?SHUMAGUAN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\shumaguan (SHUMAGUAN)
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/16/2023  10:24:38  PAGE 2
+
+
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        SHUMAGUAN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  B:00A8H.7       PUBLIC        EA
+  B:00A0H.6       PUBLIC        P2_6
+  B:00A0H.7       PUBLIC        P2_7
+  D:0008H         PUBLIC        Seg_Buf
+  C:0003H         PUBLIC        main
+  D:000EH         PUBLIC        Seg_dula
+  D:0019H         PUBLIC        Seg_wela
+  C:009AH         PUBLIC        Timer0Server
+  D:001FH         PUBLIC        Seg_Pos
+  D:0089H         PUBLIC        TMOD
+  B:00A8H.1       PUBLIC        ET0
+  B:0088H.5       PUBLIC        TF0
+  C:010DH         PUBLIC        Timer0Init
+  D:008CH         PUBLIC        TH0
+  D:008AH         PUBLIC        TL0
+  B:0088H.4       PUBLIC        TR0
+  C:00EFH         PUBLIC        _Seg_Display
+  -------         PROC          _SEG_DISPLAY
+  D:0007H         SYMBOL        wela
+  D:0005H         SYMBOL        dula
+  C:00EFH         LINE#         10
+  C:00EFH         LINE#         11
+  C:00F2H         LINE#         12
+  C:00F4H         LINE#         13
+  C:00F6H         LINE#         15
+  C:00FDH         LINE#         16
+  C:00FFH         LINE#         17
+  C:0101H         LINE#         19
+  C:0108H         LINE#         20
+  C:010AH         LINE#         21
+  C:010CH         LINE#         22
+  -------         ENDPROC       _SEG_DISPLAY
+  -------         PROC          TIMER0INIT
+  C:010DH         LINE#         24
+  C:010DH         LINE#         25
+  C:010DH         LINE#         26
+  C:0110H         LINE#         27
+  C:0113H         LINE#         28
+  C:0116H         LINE#         29
+  C:0119H         LINE#         30
+  C:011BH         LINE#         31
+  C:011DH         LINE#         32
+  C:011FH         LINE#         33
+  C:0121H         LINE#         34
+  -------         ENDPROC       TIMER0INIT
+  -------         PROC          TIMER0SERVER
+  C:009AH         LINE#         37
+  C:00A7H         LINE#         38
+  C:00AAH         LINE#         39
+  C:00ADH         LINE#         40
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/16/2023  10:24:38  PAGE 3
+
+
+  C:00AFH         LINE#         41
+  C:00B7H         LINE#         42
+  C:00C3H         LINE#         43
+  -------         ENDPROC       TIMER0SERVER
+  -------         PROC          MAIN
+  C:0003H         LINE#         45
+  C:0003H         LINE#         46
+  C:0006H         LINE#         47
+  C:0006H         LINE#         48
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        SHUMAGUAN
+
+Program Size: data=33.0 xdata=0 code=287
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

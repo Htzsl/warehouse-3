@@ -1,0 +1,123 @@
+C51 COMPILER V9.57.0.0   KEY                                                               12/16/2023 09:22:31 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE KEY
+OBJECT MODULE PLACED IN .\Objects\key.obj
+COMPILER INVOKED BY: D:\keli5\C51\BIN\C51.EXE key.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\key.lst
+                    -) TABS(2) OBJECT(.\Objects\key.obj)
+
+line level    source
+
+   1          //头文件
+   2          #include <REGX52.H>
+   3          #include <intrins.h>
+   4          #define uchar unsigned char
+   5          #define uint unsigned int
+   6            
+   7          //变量
+   8          uchar led=0xfe;
+   9          uchar Key_Val,Key_Down,Key_Up,Key_Old;
+  10          uchar flag=1;
+  11          char mode=1;//模式1：mode=1；模式2：mode=2；模式3：mode=3；模式4：mode=0；
+  12          
+  13          //延时函数
+  14          void delay(uchar x)   //@12.000MHz
+  15          {
+  16   1        unsigned char i, j;
+  17   1        while(x--){
+  18   2          i = 2;
+  19   2          j = 239;
+  20   2          do
+  21   2          {
+  22   3            while (--j);
+  23   3          } while (--i);
+  24   2        }
+  25   1      }
+  26          
+  27          
+  28          //按键检测函数
+  29          uchar Key_Read(){
+  30   1        uchar temp=0;
+  31   1        if(P3_4==0)temp=1;
+  32   1        if(P3_5==0)temp=2;
+  33   1        if(P3_6==0)temp=3;
+  34   1        if(P3_7==0)temp=4;
+  35   1        return temp;
+  36   1      }
+  37          
+  38          //主函数
+  39          void main(){
+  40   1        while(1){
+  41   2          Key_Val=Key_Read();
+  42   2          Key_Down=Key_Val&(Key_Val^Key_Old);
+  43   2          Key_Up=~Key_Val&(Key_Val^Key_Old);
+  44   2          Key_Old=Key_Val;
+  45   2          
+  46   2          if(flag==1 && mode==1){
+  47   3            P1=led;
+  48   3            led=_crol_(led,1);
+  49   3            delay(500);
+  50   3          }
+  51   2          
+  52   2          if(flag==1 && mode==2){
+  53   3            P1=led;
+  54   3            led=_cror_(led,1);
+C51 COMPILER V9.57.0.0   KEY                                                               12/16/2023 09:22:31 PAGE 2   
+
+  55   3            delay(500);
+  56   3          }
+  57   2          
+  58   2          if(flag==1 && mode==3){
+  59   3            P1=0x7e;//01111110
+  60   3            delay(500);
+  61   3            P1=0xbd;//10111101
+  62   3            delay(500);
+  63   3            P1=0xdb;//11011011
+  64   3            delay(500);
+  65   3            P1=0xe7;//11100111
+  66   3            delay(500);
+  67   3          }
+  68   2          
+  69   2          if(flag==1 && mode==0){
+  70   3            P1=0xd7;//11010111
+  71   3            delay(500);
+  72   3            P1=0xeb;//11101011
+  73   3            delay(500);
+  74   3            P1=0xbd;//10111101
+  75   3            delay(500);
+  76   3            P1=0x7e;//01111110
+  77   3            delay(500);
+  78   3          }
+  79   2              
+  80   2          switch(Key_Down){
+  81   3            case 1:
+  82   3              flag=1;
+  83   3              break;
+  84   3            case 2:
+  85   3              flag=0;
+  86   3              break;
+  87   3            case 3:
+  88   3              mode++;
+  89   3              mode=mode%4;
+  90   3              break;
+  91   3            case 4:
+  92   3              mode--;
+  93   3              if(mode<0)mode=4+mode;
+  94   3              break;
+  95   3          }
+  96   2        }
+  97   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    269    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      7    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

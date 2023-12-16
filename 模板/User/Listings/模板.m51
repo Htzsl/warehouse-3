@@ -1,0 +1,128 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    12/16/2023  10:43:51  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+D:\KELI5\C51\BIN\BL51.EXE .\Objects\main.obj, .\Objects\Key.obj, .\Objects\Seg.obj TO .\Objects\Ä£°å PRINT (.\Listings\Ä
+>> £°å.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  .\Objects\Key.obj (KEY)
+  .\Objects\Seg.obj (SEG)
+  D:\KELI5\C51\LIB\C51S.LIB (?C_STARTUP)
+  D:\KELI5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\Ä£°å (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0011H     UNIT         ?DT?SEG
+            IDATA   0019H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     008CH     UNIT         ?C_C51STARTUP
+            CODE    008FH     001EH     UNIT         ?PR?_SEG_DISPLAY?SEG
+            CODE    00ADH     0016H     UNIT         ?PR?KEY_READ?KEY
+            CODE    00C3H     0016H     UNIT         ?C_INITSEG
+            CODE    00D9H     0002H     UNIT         ?PR?MAIN?MAIN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\Ä£°å (MAIN)
+
+
+SEGMENT
+  +--> CALLED SEGMENT
+---------------------
+?C_C51STARTUP
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\Ä£°å (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  C:00D9H         PUBLIC        main
+  -------         PROC          MAIN
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/16/2023  10:43:51  PAGE 2
+
+
+  C:00D9H         LINE#         9
+  C:00D9H         LINE#         10
+  C:00D9H         LINE#         12
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        KEY
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  C:00ADH         PUBLIC        Key_Read
+  B:00B0H.4       PUBLIC        P3_4
+  B:00B0H.5       PUBLIC        P3_5
+  B:00B0H.6       PUBLIC        P3_6
+  B:00B0H.7       PUBLIC        P3_7
+  -------         PROC          KEY_READ
+  -------         DO            
+  D:0007H         SYMBOL        temp
+  -------         ENDDO         
+  C:00ADH         LINE#         3
+  C:00ADH         LINE#         4
+  C:00AFH         LINE#         5
+  C:00B3H         LINE#         6
+  C:00B8H         LINE#         7
+  C:00BDH         LINE#         8
+  C:00C2H         LINE#         9
+  C:00C2H         LINE#         10
+  -------         ENDPROC       KEY_READ
+  -------         ENDMOD        KEY
+
+  -------         MODULE        SEG
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  B:00A0H.6       PUBLIC        P2_6
+  B:00A0H.7       PUBLIC        P2_7
+  D:0008H         PUBLIC        Seg_dula
+  D:0013H         PUBLIC        Seg_wela
+  C:008FH         PUBLIC        _Seg_Display
+  -------         PROC          _SEG_DISPLAY
+  D:0007H         SYMBOL        wela
+  D:0005H         SYMBOL        dula
+  C:008FH         LINE#         6
+  C:008FH         LINE#         7
+  C:0092H         LINE#         8
+  C:0094H         LINE#         9
+  C:0096H         LINE#         11
+  C:009DH         LINE#         12
+  C:009FH         LINE#         13
+  C:00A1H         LINE#         15
+  C:00A8H         LINE#         16
+  C:00AAH         LINE#         17
+  C:00ACH         LINE#         18
+  -------         ENDPROC       _SEG_DISPLAY
+  -------         ENDMOD        SEG
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?KEY_READ?KEY
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  12/16/2023  10:43:51  PAGE 3
+
+
+    SEGMENT: ?PR?_SEG_DISPLAY?SEG
+
+Program Size: data=26.0 xdata=0 code=219
+LINK/LOCATE RUN COMPLETE.  2 WARNING(S),  0 ERROR(S)
