@@ -1,0 +1,100 @@
+C51 COMPILER V9.57.0.0   MAIN                                                              12/17/2023 13:56:42 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\keli5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\Driver) DEBUG OBJECTEXTEND PRINT
+                    -(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          //头文件声明
+   2          #include <REGX52.H>
+   3          #include <Key.h>
+   4          #include <Seg.h>
+   5          #define uchar unsigned char
+   6          #define uint unsigned int
+   7          
+   8          //变量声明
+   9          uchar Key_Val,Key_Down,Key_Up,Key_Old;//按键专用变量
+  10          uchar Key_Slow_Down=0;//按键减速专用变量
+  11          uint Seg_Slow_Down=0;//数码管减速专用变量
+  12          uchar Seg_Buf[6]={10,10,10,10,10,10};//数码管显示数据存放数组
+  13          uchar Seg_Pos=0;//数码管扫描专用变量
+  14          
+  15          //按键处理函数
+  16          void Key_Proc(){
+  17   1        if(Key_Slow_Down)return;
+  18   1        Key_Slow_Down=1;//键盘减速程序
+  19   1        
+  20   1        Key_Val=Key_Read();//实时读取键码值
+  21   1        Key_Down=Key_Val&(Key_Val^Key_Old);//捕捉按键下降沿
+  22   1        Key_Up=~Key_Val&(Key_Val^Key_Old);//捕捉按键上升沿
+  23   1        Key_Old=Key_Val;//辅助扫描变量
+  24   1        
+  25   1        switch(Key_Down){
+  26   2          
+  27   2        }
+  28   1      }
+  29          
+  30          //数码管处理函数
+  31          void Seg_Proc(){
+  32   1        if(Seg_Slow_Down)return;
+  33   1        Seg_Slow_Down=0;//数码管减速程序
+  34   1        
+  35   1      }
+  36          
+  37          //其他处理函数
+  38          void Led_Proc(){
+  39   1        
+  40   1      }
+  41          
+  42          //定时器初始化函数
+  43          void Timer0Init(void)   //1毫秒@12.000MHz
+  44          {
+  45   1        TMOD &= 0xF0;   //设置定时器模式
+  46   1        TMOD |= 0x01;   //设置定时器模式
+  47   1        TL0 = 0x18;   //设置定时初始值
+  48   1        TH0 = 0xFC;   //设置定时初始值
+  49   1        TF0 = 0;    //清除TF0标志
+  50   1        TR0 = 1;    //定时器0开始计时
+  51   1        ET0=1;//定时器0中断打开
+  52   1        EA=1;//总中断打开
+  53   1      }
+  54          
+C51 COMPILER V9.57.0.0   MAIN                                                              12/17/2023 13:56:42 PAGE 2   
+
+  55          //定时器服务函数
+  56          void Timer0Server() interrupt 1{
+  57   1        TL0 = 0x18;   //设置定时初始值
+  58   1        TH0 = 0xFC;   //设置定时初始值
+  59   1        if(++Key_Slow_Down==10)Key_Slow_Down=0;//键盘减速专用
+  60   1        if(++Seg_Slow_Down==500)Seg_Slow_Down=0;//数码管减速专用
+  61   1        if(++Seg_Pos==6)Seg_Pos=0;//数码管显示专用
+  62   1        Seg_Display(Seg_Pos,Seg_Buf[Seg_Pos]);
+  63   1      }
+  64          
+  65          //主函数
+  66          void main(){
+  67   1        Timer0Init();
+  68   1        while(1){
+  69   2          //在此处编写程序
+  70   2          Key_Proc();
+  71   2          Seg_Proc();
+  72   2          Led_Proc();
+  73   2        }
+  74   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    195    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     14    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
