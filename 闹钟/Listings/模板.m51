@@ -1,0 +1,406 @@
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                    01/25/2024  19:20:06  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0, INVOKED BY:
+D:\KELI5\C51\BIN\BL51.EXE .\Objects\main.obj, .\Objects\key.obj, .\Objects\seg.obj TO .\Objects\Ä£°å PRINT (.\Listings\Ä
+>> £°å.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  .\Objects\key.obj (KEY)
+  .\Objects\seg.obj (SEG)
+  D:\KELI5\C51\LIB\C51S.LIB (?C_STARTUP)
+  D:\KELI5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\Ä£°å (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0011H     UNIT         ?DT?SEG
+            DATA    0019H     0001H     UNIT         _DATA_GROUP_
+                    001AH     0006H                  *** GAP ***
+            BIT     0020H.0   0000H.2   UNIT         ?BI?MAIN
+                    0020H.2   0000H.6                *** GAP ***
+            DATA    0021H     0025H     UNIT         ?DT?MAIN
+            IDATA   0046H     0001H     UNIT         ?STACK
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     0008H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+            CODE    000EH     0163H     UNIT         ?PR?KEY_PROC?MAIN
+            CODE    0171H     011FH     UNIT         ?PR?SEG_PROC?MAIN
+            CODE    0290H     00DAH     UNIT         ?PR?TIMER0SEVER?MAIN
+            CODE    036AH     008CH     UNIT         ?C_C51STARTUP
+            CODE    03F6H     0072H     UNIT         ?PR?KEY_READ?KEY
+            CODE    0468H     0051H     UNIT         ?C_INITSEG
+            CODE    04B9H     002AH     UNIT         ?PR?_SEG_DISPLAY?SEG
+            CODE    04E3H     0028H     UNIT         ?PR?LED_PROC?MAIN
+            CODE    050BH     0015H     UNIT         ?PR?TIMER0INIT?MAIN
+            CODE    0520H     000EH     UNIT         ?PR?MAIN?MAIN
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\Ä£°å (MAIN)
+
+
+SEGMENT                          DATA_GROUP 
+  +--> CALLED SEGMENT          START    LENGTH
+----------------------------------------------
+?PR?TIMER0SEVER?MAIN           -----    -----
+  +--> ?PR?_SEG_DISPLAY?SEG
+
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  01/25/2024  19:20:06  PAGE 2
+
+
+*** NEW ROOT ***************************************************
+
+?C_C51STARTUP                  -----    -----
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN                  -----    -----
+  +--> ?PR?TIMER0INIT?MAIN
+  +--> ?PR?KEY_PROC?MAIN
+  +--> ?PR?SEG_PROC?MAIN
+  +--> ?PR?LED_PROC?MAIN
+
+?PR?KEY_PROC?MAIN              0019H    0001H
+  +--> ?PR?KEY_READ?KEY
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\Ä£°å (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0090H         PUBLIC        P1
+  B:00A8H.7       PUBLIC        EA
+  D:0021H         PUBLIC        Timer1000Ms
+  C:04E3H         PUBLIC        Led_Proc
+  D:0023H         PUBLIC        Seg_Point
+  B:00A0H.3       PUBLIC        P2_3
+  D:0029H         PUBLIC        Led
+  C:0171H         PUBLIC        Seg_Proc
+  D:002AH         PUBLIC        Seg_Buf
+  C:000EH         PUBLIC        Key_Proc
+  D:0030H         PUBLIC        Seg_Slow_Down
+  D:0032H         PUBLIC        Key_Down
+  C:0520H         PUBLIC        main
+  D:0033H         PUBLIC        Key_Old
+  D:0034H         PUBLIC        Key_Slow_Down
+  D:0035H         PUBLIC        Key_Val
+  D:0036H         PUBLIC        Seg_Pos
+  D:0089H         PUBLIC        TMOD
+  C:0290H         PUBLIC        Timer0Sever
+  B:00A8H.1       PUBLIC        ET0
+  D:0037H         PUBLIC        Clock_Index
+  B:0088H.5       PUBLIC        TF0
+  C:050BH         PUBLIC        Timer0Init
+  D:0038H         PUBLIC        Clock_Flag
+  B:0020H.0       PUBLIC        Alarm_Flag
+  D:008CH         PUBLIC        TH0
+  D:0039H         PUBLIC        Key_Up
+  D:008AH         PUBLIC        TL0
+  D:003AH         PUBLIC        Alarm_Arr_Flag
+  B:0088H.4       PUBLIC        TR0
+  D:003BH         PUBLIC        Timer500Ms
+  D:003DH         PUBLIC        Clock_Dis
+  B:0020H.1       PUBLIC        Seg_Flag
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  01/25/2024  19:20:06  PAGE 3
+
+
+  D:0040H         PUBLIC        Clock_Set
+  D:0043H         PUBLIC        Alarm_Set
+  -------         PROC          KEY_PROC
+  -------         DO            
+  D:0019H         SYMBOL        i
+  -------         ENDDO         
+  C:000EH         LINE#         27
+  C:000EH         LINE#         28
+  C:0011H         LINE#         29
+  C:0018H         LINE#         30
+  C:001BH         LINE#         32
+  C:0020H         LINE#         33
+  C:0029H         LINE#         34
+  C:002FH         LINE#         35
+  C:0032H         LINE#         37
+  C:0036H         LINE#         38
+  C:0039H         LINE#         39
+  C:0039H         LINE#         40
+  C:006AH         LINE#         41
+  C:006AH         LINE#         42
+  C:006DH         LINE#         43
+  C:006FH         LINE#         44
+  C:007DH         LINE#         45
+  C:0084H         LINE#         46
+  C:0087H         LINE#         47
+  C:0088H         LINE#         48
+  C:0088H         LINE#         49
+  C:008BH         LINE#         50
+  C:008EH         LINE#         51
+  C:008FH         LINE#         52
+  C:008FH         LINE#         53
+  C:0091H         LINE#         54
+  C:009AH         LINE#         55
+  C:009CH         LINE#         56
+  C:009CH         LINE#         57
+  C:009DH         LINE#         58
+  C:009DH         LINE#         59
+  C:00A2H         LINE#         60
+  C:00A3H         LINE#         61
+  C:00A3H         LINE#         62
+  C:00A9H         LINE#         63
+  C:00AFH         LINE#         64
+  C:00C4H         LINE#         65
+  C:00CBH         LINE#         66
+  C:00CBH         LINE#         67
+  C:00CBH         LINE#         68
+  C:00D4H         LINE#         69
+  C:00DAH         LINE#         70
+  C:00F2H         LINE#         71
+  C:00F9H         LINE#         72
+  C:00F9H         LINE#         73
+  C:00F9H         LINE#         75
+  C:00FAH         LINE#         76
+  C:00FAH         LINE#         77
+  C:0100H         LINE#         78
+  C:0106H         LINE#         79
+  C:010FH         LINE#         80
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  01/25/2024  19:20:06  PAGE 4
+
+
+  C:011BH         LINE#         81
+  C:011BH         LINE#         82
+  C:011BH         LINE#         83
+  C:0121H         LINE#         84
+  C:0127H         LINE#         85
+  C:0130H         LINE#         86
+  C:013CH         LINE#         87
+  C:013CH         LINE#         88
+  C:013CH         LINE#         90
+  C:013DH         LINE#         91
+  C:013DH         LINE#         92
+  C:0142H         LINE#         93
+  C:0145H         LINE#         94
+  C:0153H         LINE#         95
+  C:015AH         LINE#         96
+  C:015AH         LINE#         98
+  C:015AH         LINE#         99
+  C:015CH         LINE#         100
+  C:015CH         LINE#         101
+  C:015FH         LINE#         102
+  C:0166H         LINE#         103
+  C:016DH         LINE#         104
+  C:0170H         LINE#         105
+  C:0170H         LINE#         106
+  C:0170H         LINE#         107
+  -------         ENDPROC       KEY_PROC
+  -------         PROC          SEG_PROC
+  -------         DO            
+  D:0007H         SYMBOL        i
+  -------         ENDDO         
+  C:0171H         LINE#         109
+  C:0171H         LINE#         110
+  C:0171H         LINE#         111
+  C:017AH         LINE#         112
+  C:017FH         LINE#         114
+  C:0191H         LINE#         115
+  C:0191H         LINE#         116
+  C:0193H         LINE#         117
+  C:01A8H         LINE#         118
+  C:01B9H         LINE#         119
+  C:01BEH         LINE#         120
+  C:01BEH         LINE#         121
+  C:01BEH         LINE#         122
+  C:01C0H         LINE#         123
+  C:01D5H         LINE#         124
+  C:01E6H         LINE#         125
+  C:01EAH         LINE#         126
+  C:020AH         LINE#         127
+  C:0226H         LINE#         128
+  C:0227H         LINE#         129
+  C:0227H         LINE#         130
+  C:0229H         LINE#         131
+  C:023EH         LINE#         132
+  C:024FH         LINE#         133
+  C:0253H         LINE#         134
+  C:0273H         LINE#         135
+  C:028FH         LINE#         136
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  01/25/2024  19:20:06  PAGE 5
+
+
+  C:028FH         LINE#         137
+  C:028FH         LINE#         138
+  -------         ENDPROC       SEG_PROC
+  -------         PROC          LED_PROC
+  C:04E3H         LINE#         140
+  C:04E3H         LINE#         141
+  C:04E6H         LINE#         142
+  C:04F5H         LINE#         143
+  C:04F8H         LINE#         144
+  C:04F8H         LINE#         145
+  C:04FDH         LINE#         146
+  C:04FFH         LINE#         147
+  C:0502H         LINE#         148
+  C:0503H         LINE#         149
+  C:0503H         LINE#         150
+  C:0503H         LINE#         151
+  C:0503H         LINE#         152
+  C:0503H         LINE#         153
+  C:0505H         LINE#         154
+  C:0505H         LINE#         155
+  C:0507H         LINE#         156
+  C:050AH         LINE#         157
+  C:050AH         LINE#         159
+  -------         ENDPROC       LED_PROC
+  -------         PROC          TIMER0INIT
+  C:050BH         LINE#         161
+  C:050BH         LINE#         162
+  C:050BH         LINE#         163
+  C:050EH         LINE#         164
+  C:0511H         LINE#         165
+  C:0514H         LINE#         166
+  C:0517H         LINE#         167
+  C:0519H         LINE#         168
+  C:051BH         LINE#         169
+  C:051DH         LINE#         170
+  C:051FH         LINE#         171
+  -------         ENDPROC       TIMER0INIT
+  -------         PROC          TIMER0SEVER
+  C:0290H         LINE#         173
+  C:02ADH         LINE#         174
+  C:02B0H         LINE#         175
+  C:02B3H         LINE#         176
+  C:02BDH         LINE#         177
+  C:02D4H         LINE#         178
+  C:02DEH         LINE#         179
+  C:02F1H         LINE#         181
+  C:02F9H         LINE#         182
+  C:0301H         LINE#         183
+  C:0307H         LINE#         184
+  C:0309H         LINE#         185
+  C:030EH         LINE#         186
+  C:0311H         LINE#         187
+  C:0313H         LINE#         188
+  C:0318H         LINE#         189
+  C:031BH         LINE#         190
+  C:031DH         LINE#         191
+  C:0322H         LINE#         192
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  01/25/2024  19:20:06  PAGE 6
+
+
+  C:0325H         LINE#         193
+  C:0325H         LINE#         194
+  C:0325H         LINE#         195
+  C:0325H         LINE#         196
+  C:0325H         LINE#         198
+  C:032DH         LINE#         199
+  C:0335H         LINE#         200
+  C:033BH         LINE#         201
+  C:0340H         LINE#         202
+  C:0347H         LINE#         203
+  C:034CH         LINE#         204
+  C:034CH         LINE#         205
+  C:034FH         LINE#         206
+  C:034FH         LINE#         207
+  C:034FH         LINE#         208
+  -------         ENDPROC       TIMER0SEVER
+  -------         PROC          MAIN
+  C:0520H         LINE#         210
+  C:0520H         LINE#         211
+  C:0523H         LINE#         212
+  C:0523H         LINE#         213
+  C:0526H         LINE#         214
+  C:0529H         LINE#         215
+  C:052CH         LINE#         216
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        KEY
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  C:03F6H         PUBLIC        Key_Read
+  B:00B0H.0       PUBLIC        P3_0
+  B:00B0H.1       PUBLIC        P3_1
+  B:00B0H.2       PUBLIC        P3_2
+  B:00B0H.3       PUBLIC        P3_3
+  B:00B0H.4       PUBLIC        P3_4
+  B:00B0H.5       PUBLIC        P3_5
+  B:00B0H.6       PUBLIC        P3_6
+  B:00B0H.7       PUBLIC        P3_7
+  -------         PROC          KEY_READ
+  -------         DO            
+  D:0007H         SYMBOL        temp
+  -------         ENDDO         
+  C:03F6H         LINE#         3
+  C:03F6H         LINE#         4
+  C:03F8H         LINE#         11
+  C:0400H         LINE#         12
+  C:0404H         LINE#         13
+  C:0409H         LINE#         14
+  C:040EH         LINE#         15
+  C:0413H         LINE#         16
+  C:041BH         LINE#         17
+  C:0420H         LINE#         18
+  C:0425H         LINE#         19
+  C:042AH         LINE#         20
+  C:042FH         LINE#         21
+  C:0437H         LINE#         22
+  C:043CH         LINE#         23
+BL51 BANKED LINKER/LOCATER V6.22.2.0                                                  01/25/2024  19:20:06  PAGE 7
+
+
+  C:0441H         LINE#         24
+  C:0446H         LINE#         25
+  C:044BH         LINE#         26
+  C:0453H         LINE#         27
+  C:0458H         LINE#         28
+  C:045DH         LINE#         29
+  C:0462H         LINE#         30
+  C:0467H         LINE#         31
+  C:0467H         LINE#         33
+  -------         ENDPROC       KEY_READ
+  -------         ENDMOD        KEY
+
+  -------         MODULE        SEG
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:0008H         PUBLIC        Seg_Dula
+  D:0013H         PUBLIC        Seg_Wela
+  B:00A0H.6       PUBLIC        P2_6
+  B:00A0H.7       PUBLIC        P2_7
+  C:04B9H         PUBLIC        _Seg_Display
+  -------         PROC          _SEG_DISPLAY
+  D:0007H         SYMBOL        wela
+  D:0005H         SYMBOL        dula
+  D:0003H         SYMBOL        point
+  C:04B9H         LINE#         6
+  C:04B9H         LINE#         7
+  C:04BCH         LINE#         8
+  C:04BEH         LINE#         9
+  C:04C0H         LINE#         11
+  C:04C7H         LINE#         12
+  C:04C9H         LINE#         13
+  C:04CBH         LINE#         15
+  C:04D0H         LINE#         16
+  C:04D9H         LINE#         18
+  C:04DEH         LINE#         19
+  C:04E0H         LINE#         20
+  C:04E2H         LINE#         22
+  -------         ENDPROC       _SEG_DISPLAY
+  -------         ENDMOD        SEG
+
+Program Size: data=64.2 xdata=0 code=1318
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)

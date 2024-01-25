@@ -1,0 +1,57 @@
+C51 COMPILER V9.57.0.0   KEY                                                               01/25/2024 19:20:05 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE KEY
+OBJECT MODULE PLACED IN .\Objects\key.obj
+COMPILER INVOKED BY: D:\keli5\C51\BIN\C51.EXE key.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\key.lst
+                    -) TABS(2) OBJECT(.\Objects\key.obj)
+
+line level    source
+
+   1          #include <keg.h>
+   2          
+   3          uchar Key_Read(){
+   4   1        uchar temp=0;
+   5   1      //  if(P3_4==0)temp=1;
+   6   1      //  if(P3_5==0)temp=2;
+   7   1      //  if(P3_6==0)temp=3;
+   8   1      //  if(P3_7==0)temp=4;
+   9   1      //  return temp;
+  10   1        //æÿ’Ûº¸≈Ã
+  11   1        P3_0=0,P3_1=1,P3_2=1,P3_3=1;
+  12   1        if(P3_4==0)temp=1;
+  13   1        if(P3_5==0)temp=2;
+  14   1        if(P3_6==0)temp=3;
+  15   1        if(P3_7==0)temp=4;
+  16   1        P3_0=1,P3_1=0,P3_2=1,P3_3=1;
+  17   1        if(P3_4==0)temp=5;
+  18   1        if(P3_5==0)temp=6;
+  19   1        if(P3_6==0)temp=7;
+  20   1        if(P3_7==0)temp=8;
+  21   1        P3_0=1,P3_1=1,P3_2=0,P3_3=1;
+  22   1        if(P3_4==0)temp=9;
+  23   1        if(P3_5==0)temp=10;
+  24   1        if(P3_6==0)temp=11;
+  25   1        if(P3_7==0)temp=12;
+  26   1        P3_0=1,P3_1=1,P3_2=1,P3_3=0;
+  27   1        if(P3_4==0)temp=13;
+  28   1        if(P3_5==0)temp=14;
+  29   1        if(P3_6==0)temp=15;
+  30   1        if(P3_7==0)temp=16;
+  31   1        return temp;
+  32   1        
+  33   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    114    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
