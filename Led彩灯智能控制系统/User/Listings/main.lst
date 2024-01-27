@@ -1,0 +1,308 @@
+C51 COMPILER V9.57.0.0   MAIN                                                              01/27/2024 16:02:44 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\keli5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\Driver) DEBUG OBJECTEXTEND PRINT
+                    -(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /* 头文件声明区 */
+   2          #include <REGX52.H>//单片机寄存器专用头文件
+   3          #include <Key.h>//按键底层驱动专用头文件
+   4          #include <Seg.h>//数码管底层驱动专用头文件
+   5          #include <intrins.h>
+   6          #define uchar unsigned char
+   7          #define uint unsigned int
+   8          
+   9          /* 变量声明区 */
+  10          unsigned char Key_Val,Key_Down,Key_Old;//按键专用变量
+  11          unsigned char Key_Slow_Down;//按键减速专用变量
+  12          unsigned char Seg_Buf[6] = {10,10,10,10,10,10};//数码管显示数据存放数组
+  13          unsigned char Seg_Pos;//数码管扫描专用变量
+  14          unsigned int Seg_Slow_Down;//数码管减速专用变量
+  15          uchar Seg_Point[6]={0,0,0,0,0,0};
+  16          uchar Seg_Mode=0;//0为模式1，1为模式2
+  17          uchar Led_Mode=0;//0为模式1，1为模式2，2为模式3，3为模式4
+  18          uint Led_Time[4]={400,400,400,400};//led四个模式的时间
+  19          uint Led_Count=0;//计时器，用以判断是否到达led轮转时间
+  20          uchar ucLed=0xfe;
+  21          uchar Led_Dis[4]={0x7e,0xbd,0xdb,0xe7};
+  22          uchar Led_Index=0;
+  23          bit Start_Flag=0;//0停1动
+  24          uint Led_Time_Set[4];
+  25          bit Seg_Set_Flag=0;//0为运行模式模块闪，1为流转间隔模块闪
+  26          bit Seg_Flash_Flag=0;//0熄灭1亮
+  27          uint Timer800Ms=0;
+  28          bit Data_Dis_Flag=0;//0正常，1进入模式3
+  29          uchar Led_Wela=0;
+  30          
+  31          /* 键盘处理函数 */
+  32          void Key_Proc()
+  33          {
+  34   1        uchar i;
+  35   1        if(Key_Slow_Down) return;
+  36   1        Key_Slow_Down = 1;//键盘减速程序
+  37   1      
+  38   1        Key_Val = Key_Read();//实时读取键码值
+  39   1        Key_Down = Key_Val & (Key_Old ^ Key_Val);//捕捉按键下降沿
+  40   1        Key_Old = Key_Val;//辅助扫描变量
+  41   1        
+  42   1        if(Start_Flag==0){
+  43   2          if(Key_Old==4 && Seg_Mode==0){
+  44   3            Data_Dis_Flag=1;
+  45   3          }
+  46   2          else{
+  47   3            Data_Dis_Flag=0;
+  48   3            Seg_Point[0]=Seg_Point[1]=0;
+  49   3          }
+  50   2        }
+  51   1        else{
+  52   2          Data_Dis_Flag=0;
+  53   2          Seg_Point[0]=Seg_Point[1]=0;
+  54   2        }
+C51 COMPILER V9.57.0.0   MAIN                                                              01/27/2024 16:02:44 PAGE 2   
+
+  55   1        
+  56   1        switch(Key_Down){
+  57   2          case 7:
+  58   2            Start_Flag^=1;
+  59   2            break;
+  60   2          case 6:
+  61   2            if(Start_Flag==0){
+  62   3              if(Seg_Mode==0){
+  63   4                Seg_Set_Flag=0;
+  64   4                for(i=0;i<4;i++){
+  65   5                  Led_Time_Set[i]=Led_Time[i];
+  66   5                }
+  67   4                Seg_Mode=1;           
+  68   4              }
+  69   3              else if(Seg_Mode==1){
+  70   4                Seg_Set_Flag^=1;
+  71   4                if(Seg_Mode==1 && Seg_Set_Flag==0){
+  72   5                  for(i=0;i<4;i++){
+  73   6                    Led_Time[i]=Led_Time_Set[i];
+  74   6                  }
+  75   5                  Seg_Mode=0;
+  76   5                  Led_Mode=0;
+  77   5                }
+  78   4              }
+  79   3            }
+  80   2            break;
+  81   2          case 5:
+  82   2            if(Seg_Mode==1){
+  83   3              if(Seg_Set_Flag==0){
+  84   4                Led_Mode++;
+  85   4                if(Led_Mode==4){
+  86   5                  Led_Mode=0;
+  87   5                }
+  88   4              }
+  89   3              if(Seg_Set_Flag==1){
+  90   4                Led_Time_Set[Led_Mode]+=100;
+  91   4                if(Led_Time_Set[Led_Mode]==1300){
+  92   5                  Led_Time_Set[Led_Mode]=400;
+  93   5                }
+  94   4              }
+  95   3            }
+  96   2            break;
+  97   2          case 4:
+  98   2            if(Seg_Mode==1){
+  99   3              if(Seg_Set_Flag==0){
+ 100   4                Led_Mode--;
+ 101   4                if(Led_Mode==255){
+ 102   5                  Led_Mode=3;
+ 103   5                }
+ 104   4              }
+ 105   3              if(Seg_Set_Flag==1){
+ 106   4                Led_Time_Set[Led_Mode]-=100;
+ 107   4                if(Led_Time_Set[Led_Mode]==300){
+ 108   5                  Led_Time_Set[Led_Mode]=1200;
+ 109   5                }
+ 110   4              }
+ 111   3            }
+ 112   2            break;      
+ 113   2        }
+ 114   1      
+ 115   1      }
+ 116          
+C51 COMPILER V9.57.0.0   MAIN                                                              01/27/2024 16:02:44 PAGE 3   
+
+ 117          /* 信息处理函数 */
+ 118          void Seg_Proc()
+ 119          {
+ 120   1        if(Seg_Slow_Down) return;
+ 121   1        Seg_Slow_Down = 1;//数码管减速程序
+ 122   1      
+ 123   1        switch(Seg_Mode){
+ 124   2          case 0:
+ 125   2            if(Data_Dis_Flag==0){
+ 126   3              Seg_Buf[0]=Start_Flag?11:12;
+ 127   3              Seg_Buf[1]=Led_Mode+1;
+ 128   3              Seg_Buf[2]=Led_Time[Led_Mode]/1000?Led_Time[Led_Mode]/1000%10:10;
+ 129   3              Seg_Buf[3]=Led_Time[Led_Mode]/100%10;
+ 130   3              Seg_Buf[4]=Led_Time[Led_Mode]/10%10;
+ 131   3              Seg_Buf[5]=Led_Time[Led_Mode]%10;       
+ 132   3            }
+ 133   2            else{
+ 134   3              Seg_Point[0]=Seg_Point[1]=1;
+ 135   3              Seg_Buf[0]=0;
+ 136   3              Seg_Buf[1]=11;
+ 137   3              Seg_Buf[2]=13;
+ 138   3              Seg_Buf[3]=Led_Mode+1;
+ 139   3              Seg_Buf[4]=Led_Wela/10%10;
+ 140   3              Seg_Buf[5]=Led_Wela%10; 
+ 141   3            }
+ 142   2            break;
+ 143   2          case 1:
+ 144   2            Seg_Buf[0]=13;
+ 145   2            Seg_Buf[1]=Led_Mode+1;
+ 146   2            Seg_Buf[2]=Led_Time_Set[Led_Mode]/1000?Led_Time_Set[Led_Mode]/1000%10:10;
+ 147   2            Seg_Buf[3]=Led_Time_Set[Led_Mode]/100%10;
+ 148   2            Seg_Buf[4]=Led_Time_Set[Led_Mode]/10%10;
+ 149   2            Seg_Buf[5]=Led_Time_Set[Led_Mode]%10;
+ 150   2          
+ 151   2            if(Seg_Set_Flag==0){
+ 152   3              Seg_Buf[0]=Seg_Flash_Flag?13:10;
+ 153   3              Seg_Buf[1]=Seg_Flash_Flag?Led_Mode+1:10;
+ 154   3            }
+ 155   2            else{
+ 156   3              if(Led_Time_Set[Led_Mode]/1000!=0){
+ 157   4                Seg_Buf[2]=Seg_Flash_Flag?Led_Time_Set[Led_Mode]/1000%10:10;
+ 158   4                Seg_Buf[3]=Seg_Flash_Flag?Led_Time_Set[Led_Mode]/100%10:10;
+ 159   4                Seg_Buf[4]=Seg_Flash_Flag?Led_Time_Set[Led_Mode]/10%10:10;
+ 160   4                Seg_Buf[5]=Seg_Flash_Flag?Led_Time_Set[Led_Mode]%10:10;
+ 161   4              }
+ 162   3              else{
+ 163   4                Seg_Buf[2]=10;
+ 164   4                Seg_Buf[3]=Seg_Flash_Flag?Led_Time_Set[Led_Mode]/100%10:10;
+ 165   4                Seg_Buf[4]=Seg_Flash_Flag?Led_Time_Set[Led_Mode]/10%10:10;
+ 166   4                Seg_Buf[5]=Seg_Flash_Flag?Led_Time_Set[Led_Mode]%10:10;
+ 167   4              }                       
+ 168   3            }
+ 169   2            break;
+ 170   2          case 2:
+ 171   2            Seg_Point[0]=Seg_Point[1]=1;
+ 172   2            Seg_Buf[0]=0xc0;
+ 173   2            Seg_Buf[1]=11;
+ 174   2            break;
+ 175   2        }
+ 176   1      }
+ 177          
+ 178          /* 其他显示函数 */
+C51 COMPILER V9.57.0.0   MAIN                                                              01/27/2024 16:02:44 PAGE 4   
+
+ 179          void Led_Proc()
+ 180          {
+ 181   1        P1=ucLed;
+ 182   1        if(Led_Count==Led_Time[Led_Mode]){
+ 183   2          Led_Count=0;
+ 184   2          switch(Led_Mode){
+ 185   3            case 0:
+ 186   3              if(ucLed==0x7e)
+ 187   3                ucLed=0xfe;
+ 188   3              else{
+ 189   4                ucLed=_crol_(ucLed,1);
+ 190   4                if(ucLed==0x7f)
+ 191   4                  Led_Mode++;
+ 192   4              }
+ 193   3              break;
+ 194   3            case 1:
+ 195   3              ucLed=_cror_(ucLed,1);
+ 196   3              if(ucLed==0xfe)
+ 197   3                Led_Mode++;
+ 198   3              break;
+ 199   3            case 2:
+ 200   3              ucLed=Led_Dis[Led_Index];
+ 201   3              Led_Index++;
+ 202   3              if(Led_Index==4){
+ 203   4                Led_Index=3;
+ 204   4                Led_Mode++;       
+ 205   4              }
+ 206   3              break;
+ 207   3            case 3:
+ 208   3              ucLed=Led_Dis[Led_Index];
+ 209   3              Led_Index--;
+ 210   3              if(Led_Index==255){
+ 211   4                Led_Mode=0;
+ 212   4                Led_Index=0;
+ 213   4              }
+ 214   3              break;
+ 215   3          } 
+ 216   2        }
+ 217   1        if(ucLed==0xfe)Led_Wela=1;
+ 218   1        if(ucLed==0xfd)Led_Wela=2;
+ 219   1        if(ucLed==0xfb)Led_Wela=3;
+ 220   1        if(ucLed==0xf7)Led_Wela=4;
+ 221   1        if(ucLed==0xef)Led_Wela=5;
+ 222   1        if(ucLed==0xdf)Led_Wela=6;
+ 223   1        if(ucLed==0xbf)Led_Wela=7;
+ 224   1        if(ucLed==0x7f)Led_Wela=8;
+ 225   1        
+ 226   1        if(ucLed==0x7e)Led_Wela=18;
+ 227   1        if(ucLed==0xbd)Led_Wela=27;
+ 228   1        if(ucLed==0xdb)Led_Wela=36;
+ 229   1        if(ucLed==0xe7)Led_Wela=45;
+ 230   1      }
+ 231          
+ 232          /* 定时器0中断初始化函数 */
+ 233          void Timer0Init(void)   //1毫秒@12.000MHz
+ 234          {
+ 235   1        TMOD &= 0xF0;   //设置定时器模式
+ 236   1        TMOD |= 0x01;   //设置定时器模式
+ 237   1        TL0 = 0x18;   //设置定时初始值
+ 238   1        TH0 = 0xFC;   //设置定时初始值
+ 239   1        TF0 = 0;    //清除TF0标志
+ 240   1        TR0 = 1;    //定时器0开始计时
+C51 COMPILER V9.57.0.0   MAIN                                                              01/27/2024 16:02:44 PAGE 5   
+
+ 241   1        ET0 = 1;        //定时器0中断打开
+ 242   1        EA = 1;         //总中断打开
+ 243   1      }
+ 244          
+ 245          /* 定时器0中断服务函数 */
+ 246          void Timer0Server() interrupt 1
+ 247          {
+ 248   1        TL0 = 0x18;   //设置定时初始值
+ 249   1        TH0 = 0xFC;   //设置定时初始值   
+ 250   1        if(++Key_Slow_Down == 10) Key_Slow_Down = 0;//键盘减速专用
+ 251   1        if(++Seg_Slow_Down == 500) Seg_Slow_Down = 0;//数码管减速专用
+ 252   1        if(++Seg_Pos == 6) Seg_Pos = 0;//数码管显示专用
+ 253   1        Seg_Disp(Seg_Pos,Seg_Buf[Seg_Pos],Seg_Point[Seg_Pos]);
+ 254   1        if(Start_Flag==1){
+ 255   2          Led_Count++;  
+ 256   2        }
+ 257   1        if(Seg_Mode==1){
+ 258   2          Timer800Ms++;
+ 259   2          if(Timer800Ms==800){
+ 260   3            Timer800Ms=0;
+ 261   3            Seg_Flash_Flag^=1;
+ 262   3          }
+ 263   2        }
+ 264   1      }
+ 265          
+ 266          /* Main */
+ 267          void main()
+ 268          {
+ 269   1        Timer0Init();
+ 270   1        while (1)
+ 271   1        {
+ 272   2          Key_Proc();
+ 273   2          Seg_Proc();
+ 274   2          Led_Proc();
+ 275   2        }
+ 276   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1400    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     48       1
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      4    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
