@@ -1,0 +1,40 @@
+C51 COMPILER V9.57.0.0   LED                                                               01/29/2024 17:04:30 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE LED
+OBJECT MODULE PLACED IN .\Objects\Led.obj
+COMPILER INVOKED BY: D:\keli5\C51\BIN\C51.EXE ..\Driver\Led.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\Driver) DEBUG OBJECTEXT
+                    -END PRINT(.\Listings\Led.lst) TABS(2) OBJECT(.\Objects\Led.obj)
+
+line level    source
+
+   1          #include "Led.h"
+   2          
+   3          void Led_Disp(uchar addr,enable){
+   4   1        static uchar temp=0x00;
+   5   1        static uchar temp_old=0xff;
+   6   1        if(enable)
+   7   1          temp|=0x01<<addr;
+   8   1        else
+   9   1          temp&=~(0x01<<addr);
+  10   1        if(temp!=temp_old){
+  11   2          P0=~temp;
+  12   2          P2=P2 & 0X1f | 0x80;//先&0001 1111 让前三位关闭，后几位不变。之后|1000 0000 让后7位不变 C变1 调用Y4
+  13   2          P2&=0x1f;//再次关闭，使得锁存器不影响下一次
+  14   2          temp_old=temp;
+  15   2        }
+  16   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     59    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      2    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

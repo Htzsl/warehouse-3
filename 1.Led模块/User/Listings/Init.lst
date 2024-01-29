@@ -1,0 +1,36 @@
+C51 COMPILER V9.57.0.0   INIT                                                              01/29/2024 17:04:30 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE INIT
+OBJECT MODULE PLACED IN .\Objects\Init.obj
+COMPILER INVOKED BY: D:\keli5\C51\BIN\C51.EXE ..\Driver\Init.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\Driver) DEBUG OBJECTEX
+                    -TEND PRINT(.\Listings\Init.lst) TABS(2) OBJECT(.\Objects\Init.obj)
+
+line level    source
+
+   1          #include "Init.h"
+   2          
+   3          void System_Init(){
+   4   1        P0=0xff;//关闭Led P00~P07
+   5   1        P2=P2&0x1f|0x80;//&0001 1111 关闭前三位，后五位不变 |1000 0000打开Y4
+   6   1        P2&=0x1f;//关闭锁存器，不影响后续使用
+   7   1        
+   8   1        P0=0x00;//关闭蜂鸣器，继电器等
+   9   1        P2=P2&0x1f|0xa0;//|1010 0000打开Y5
+  10   1        P2&=0x1f;//关闭锁存器，不影响后续使用
+  11   1      
+  12   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     29    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
