@@ -1,0 +1,9 @@
+".\Objects\Key.obj",
+".\Objects\Led.obj",
+".\Objects\Seg.obj",
+".\Objects\Init.obj",
+".\Objects\iic.obj",
+".\Objects\onewire.obj",
+".\Objects\Main.obj" 
+TO ".\Objects\第十一届省赛" 
+PRINT(".\Listings\第十一届省赛.m51") RAMSIZE(256) 
