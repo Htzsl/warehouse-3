@@ -1,0 +1,8 @@
+".\Objects\Init.obj",
+".\Objects\Key.obj",
+".\Objects\Led.obj",
+".\Objects\Seg.obj",
+".\Objects\iic.obj",
+".\Objects\Main.obj" 
+TO ".\Objects\Htzsl" 
+PRINT(".\Listings\Htzsl.m51") RAMSIZE(256) 
