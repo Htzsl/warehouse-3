@@ -1,0 +1,1 @@
+void Seg_Disp(unsigned char wela,dula,point);
