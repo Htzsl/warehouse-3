@@ -1,0 +1,351 @@
+C51 COMPILER V9.57.0.0   MAIN                                                              03/06/2024 21:11:00 PAGE 1   
+
+
+C51 COMPILER V9.57.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\Keil\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE INCDIR(..\Driver) DEBUG OBJECTEXTEND PRINT(
+                    -.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /* 头文件声明区 */
+   2          #include <STC15F2K60S2.H>
+   3          #include <Init.h>
+   4          #include <Seg.h>
+   5          #include <Led.h>
+   6          #include <Key.h>
+   7          #include <ds1302.h>
+   8          #include <onewire.h>
+   9          
+  10          #define uchar unsigned char
+  11          #define uint unsigned int
+  12          
+  13          /* 变量声明区 */
+  14          uchar Key_Val,Key_Down,Key_Old,Key_Up;
+  15          uchar Key_Slow_Down;
+  16          uchar Seg_Buf[8] = {10,10,10,10,10,10,10,10};
+  17          uchar Seg_Pos;
+  18          uchar Seg_Point[8] = {0,0,0,0,0,0,0,0};
+  19          uint Seg_Slow_Down;
+  20          uchar Led_Buf[8] = {0,0,0,0,0,0,0,0};
+  21          uchar ucTime_Set[3] = {23,59,50};//时钟设置数组，初始化为23：59：50
+  22          uchar ucTime_Read[3];//时钟读取数组
+  23          uchar ucTime_Read_Set[3] = {0,0,0};
+  24          uchar temperature;//温度读取
+  25          uchar Seg_Disp_Mode;//0-时钟显示 1-闹钟显示 2-温度显示
+  26          uchar Alarm_Disp[3] = {0,0,0};//闹钟显示数组
+  27          uchar Alarm_Control[3] = {0,0,0};//闹钟控制数组
+  28          uchar Seg_Index;//0-正常显示 1-hour 2-min 3-second
+  29          uint Timer1000Ms;//1s标志位
+  30          bit Star_Flag;//Seg闪烁标志位
+  31          uchar Timer200Ms;//0.2s标志位
+  32          bit Beep_Flag;//0-没到时间 1-到时间
+  33          bit Led_Star_Flag;//Led闪烁标志位
+  34          
+  35          
+  36          /* 键盘处理函数 */
+  37          void Key_Proc(){
+  38   1        uchar i;
+  39   1        if(Key_Slow_Down)return;
+  40   1        Key_Slow_Down = 1;
+  41   1        
+  42   1        Key_Val = Key_Read();
+  43   1        Key_Down = Key_Val & (Key_Val ^ Key_Old);
+  44   1        Key_Up = ~Key_Val & (Key_Val ^ Key_Old);
+  45   1        Key_Old = Key_Val;
+  46   1        
+  47   1        if(Beep_Flag){
+  48   2          if(Key_Down >= 4 && Key_Down <= 19){
+  49   3            Beep_Flag = 0;
+  50   3            Led_Star_Flag = 0;
+  51   3            Led_Buf[0] = 0;
+  52   3          }
+  53   2        }
+  54   1        
+C51 COMPILER V9.57.0.0   MAIN                                                              03/06/2024 21:11:00 PAGE 2   
+
+  55   1        
+  56   1        if(Seg_Index == 0){
+  57   2          if(Key_Old == 4)
+  58   2            Seg_Disp_Mode = 2;
+  59   2          else
+  60   2            Seg_Disp_Mode = 0;        
+  61   2        }
+  62   1        
+  63   1        switch(Key_Down){
+  64   2          case 7:
+  65   2            if(Seg_Disp_Mode == 0)
+  66   2              if(++Seg_Index == 4)Seg_Index = 0;    
+  67   2            break;
+  68   2          case 6:   
+  69   2            if(Seg_Disp_Mode == 1){
+  70   3              if(++Seg_Index == 4)Seg_Index = 0;  
+  71   3              if(Seg_Index == 0){
+  72   4                Seg_Disp_Mode = 0;
+  73   4              }
+  74   3            }
+  75   2            else if(Seg_Disp_Mode == 0)
+  76   2              Seg_Disp_Mode = 1;
+  77   2            break;
+  78   2          case 5:
+  79   2            if(Seg_Index != 0){
+  80   3              if(Seg_Disp_Mode == 0){//修改时钟
+  81   4                switch(Seg_Index){
+  82   5                  case 1:
+  83   5                    if(++ucTime_Read_Set[0] >= 25)
+  84   5                      ucTime_Read_Set[0] = 23;
+  85   5                    break;
+  86   5                  case 2:
+  87   5                    if(++ucTime_Read_Set[1] >= 61)
+  88   5                      ucTime_Read_Set[1] = 59;              
+  89   5                    break;
+  90   5                  case 3:
+  91   5                    if(++ucTime_Read_Set[2] >= 61)
+  92   5                      ucTime_Read_Set[2] = 59;                  
+  93   5                    break;
+  94   5                } 
+  95   4              for(i=0;i<3;i++){
+  96   5                ucTime_Read[i] = ucTime_Read_Set[i];
+  97   5                ucTime_Set[i] = ucTime_Read_Set[i];
+  98   5              }
+  99   4                Set_Rtc(ucTime_Set);
+ 100   4              }
+ 101   3              if(Seg_Disp_Mode == 1){//修改闹钟
+ 102   4                switch(Seg_Index){
+ 103   5                  case 1:
+ 104   5                    if(++Alarm_Control[0] >= 25)
+ 105   5                      Alarm_Control[0] = 24;
+ 106   5                    break;
+ 107   5                  case 2:
+ 108   5                    if(++Alarm_Control[1] >= 61)
+ 109   5                      Alarm_Control[1] = 60;              
+ 110   5                    break;
+ 111   5                  case 3:
+ 112   5                    if(++Alarm_Control[2] >= 61)
+ 113   5                      Alarm_Control[2] = 60;                  
+ 114   5                    break;
+ 115   5                }         
+ 116   4              }       
+C51 COMPILER V9.57.0.0   MAIN                                                              03/06/2024 21:11:00 PAGE 3   
+
+ 117   3              
+ 118   3            }
+ 119   2            break;
+ 120   2          case 4:
+ 121   2            if(Seg_Index != 0){
+ 122   3              if(Seg_Disp_Mode == 0){//修改时钟
+ 123   4                switch(Seg_Index){
+ 124   5                  case 1:
+ 125   5                    if(--ucTime_Read_Set[0] >= 200)
+ 126   5                      ucTime_Read_Set[0] = 0;
+ 127   5                    break;
+ 128   5                  case 2:
+ 129   5                    if(--ucTime_Read_Set[1] >= 200)
+ 130   5                      ucTime_Read_Set[1] = 0;             
+ 131   5                    break;
+ 132   5                  case 3:
+ 133   5                    if(--ucTime_Read_Set[2] >= 200)
+ 134   5                      ucTime_Read_Set[2] = 0;                 
+ 135   5                    break;
+ 136   5                } 
+ 137   4              for(i=0;i<3;i++){
+ 138   5                ucTime_Read[i] = ucTime_Read_Set[i];
+ 139   5                ucTime_Set[i] = ucTime_Read_Set[i];
+ 140   5              }
+ 141   4                Set_Rtc(ucTime_Set);
+ 142   4              }
+ 143   3              if(Seg_Disp_Mode == 1){//修改闹钟
+ 144   4                switch(Seg_Index){
+ 145   5                  case 1:
+ 146   5                    if(--Alarm_Control[0] >= 200)
+ 147   5                      Alarm_Control[0] = 0;
+ 148   5                    break;
+ 149   5                  case 2:
+ 150   5                    if(--Alarm_Control[1] >= 200)
+ 151   5                      Alarm_Control[1] = 60;              
+ 152   5                    break;
+ 153   5                  case 3:
+ 154   5                    if(--Alarm_Control[2] >= 200)
+ 155   5                      Alarm_Control[2] = 60;                  
+ 156   5                    break;
+ 157   5                }         
+ 158   4              }       
+ 159   3              
+ 160   3            }
+ 161   2            break;
+ 162   2        }
+ 163   1        
+ 164   1      }
+ 165          /* 数码管处理函数 */
+ 166          void Seg_Proc(){
+ 167   1        uchar i;//用于for循环
+ 168   1        
+ 169   1        if(Seg_Slow_Down)return;
+ 170   1        Seg_Slow_Down = 1;
+ 171   1        
+ 172   1        Read_Rtc(ucTime_Read);
+ 173   1        temperature = Read_Temperature();
+ 174   1        
+ 175   1        switch(Seg_Disp_Mode){
+ 176   2          case 0:
+ 177   2            if(Seg_Index == 0){
+ 178   3              for(i=0;i<3;i++){
+C51 COMPILER V9.57.0.0   MAIN                                                              03/06/2024 21:11:00 PAGE 4   
+
+ 179   4                ucTime_Read_Set[i] = ucTime_Read[i];
+ 180   4                ucTime_Set[i] = ucTime_Read[i];
+ 181   4                Seg_Buf[i*3] = ucTime_Read[i] / 10 % 10;
+ 182   4                Seg_Buf[i*3+1] = ucTime_Read[i] % 10;
+ 183   4              }
+ 184   3              Seg_Buf[2] = 11;//11-
+ 185   3              Seg_Buf[5] = 11;//11-
+ 186   3            }     
+ 187   2            if(Seg_Index == 1){
+ 188   3              for(i=0;i<3;i++){
+ 189   4                Seg_Buf[i*3] = ucTime_Read_Set[i] / 10 % 10;
+ 190   4                Seg_Buf[i*3+1] = ucTime_Read_Set[i] % 10;
+ 191   4              }
+ 192   3              Seg_Buf[2] = 11;//11-
+ 193   3              Seg_Buf[5] = 11;//11-
+ 194   3              
+ 195   3              Seg_Buf[0] = Star_Flag ? 10 : ucTime_Read_Set[0] / 10 % 10;
+ 196   3              Seg_Buf[1] = Star_Flag ? 10 : ucTime_Read_Set[0] % 10;
+ 197   3            }
+ 198   2            if(Seg_Index == 2){
+ 199   3              for(i=0;i<3;i++){
+ 200   4                Seg_Buf[i*3] = ucTime_Read_Set[i] / 10 % 10;
+ 201   4                Seg_Buf[i*3+1] = ucTime_Read_Set[i] % 10;
+ 202   4              }
+ 203   3              Seg_Buf[2] = 11;//11-
+ 204   3              Seg_Buf[5] = 11;//11-       
+ 205   3              
+ 206   3              Seg_Buf[3] = Star_Flag ? 10 : ucTime_Read_Set[1] / 10 % 10;
+ 207   3              Seg_Buf[4] = Star_Flag ? 10 : ucTime_Read_Set[1] % 10;        
+ 208   3            }
+ 209   2            if(Seg_Index == 3){   
+ 210   3              for(i=0;i<3;i++){
+ 211   4                Seg_Buf[i*3] = ucTime_Read_Set[i] / 10 % 10;
+ 212   4                Seg_Buf[i*3+1] = ucTime_Read_Set[i] % 10;
+ 213   4              }
+ 214   3              Seg_Buf[2] = 11;//11-
+ 215   3              Seg_Buf[5] = 11;//11-       
+ 216   3              
+ 217   3              Seg_Buf[6] = Star_Flag ? 10 : ucTime_Read_Set[2] / 10 % 10;
+ 218   3              Seg_Buf[7] = Star_Flag ? 10 : ucTime_Read_Set[2] % 10;        
+ 219   3            }     
+ 220   2            break;
+ 221   2          case 1:
+ 222   2            for(i=0;i<3;i++)
+ 223   2              Alarm_Disp[i] = Alarm_Control[i];
+ 224   2            for(i=0;i<3;i++){
+ 225   3              Seg_Buf[i*3] = Alarm_Disp[i] / 10 % 10;
+ 226   3              Seg_Buf[i*3+1] = Alarm_Disp[i] % 10;
+ 227   3            }     
+ 228   2            Seg_Buf[2] = 11;//11-
+ 229   2            Seg_Buf[5] = 11;//11- 
+ 230   2            
+ 231   2            if(Seg_Index == 1){
+ 232   3              Seg_Buf[0] = Star_Flag ? 10 : Alarm_Disp[0] / 10 % 10;
+ 233   3              Seg_Buf[1] = Star_Flag ? 10 : Alarm_Disp[0] % 10;
+ 234   3            }
+ 235   2            if(Seg_Index == 2){
+ 236   3              Seg_Buf[3] = Star_Flag ? 10 : Alarm_Disp[1] / 10 % 10;
+ 237   3              Seg_Buf[4] = Star_Flag ? 10 : Alarm_Disp[1] % 10;       
+ 238   3            }
+ 239   2            if(Seg_Index == 3){
+ 240   3              Seg_Buf[6] = Star_Flag ? 10 : Alarm_Disp[2] / 10 % 10;
+C51 COMPILER V9.57.0.0   MAIN                                                              03/06/2024 21:11:00 PAGE 5   
+
+ 241   3              Seg_Buf[7] = Star_Flag ? 10 : Alarm_Disp[2] % 10;       
+ 242   3            }           
+ 243   2            break;
+ 244   2          case 2:
+ 245   2            for(i=0;i<5;i++)
+ 246   2            Seg_Buf[i] = 10;
+ 247   2            Seg_Buf[5] = temperature / 10 % 10;
+ 248   2            Seg_Buf[6] = temperature % 10;
+ 249   2            Seg_Buf[7] = 12;//12c
+ 250   2            break;
+ 251   2        }
+ 252   1      
+ 253   1      }
+ 254          /* 其他处理函数 */
+ 255          void Led_Proc(){
+ 256   1        
+ 257   1        if((Alarm_Control[0] == ucTime_Read[0]) && (Alarm_Control[1] == ucTime_Read[1]) && (Alarm_Control[2] == u
+             -cTime_Read[2]))
+ 258   1          Beep_Flag = 1;
+ 259   1        if(((Alarm_Control[2] % 10 + 5) % 10  == (ucTime_Read[2] % 10))){
+ 260   2          Beep_Flag = 0;
+ 261   2          Led_Star_Flag = 0;
+ 262   2          Led_Buf[0] = 0;
+ 263   2        }
+ 264   1        
+ 265   1        if(Beep_Flag){
+ 266   2          Led_Buf[0] = Led_Star_Flag;
+ 267   2        }
+ 268   1      
+ 269   1      }
+ 270          /* 定时器0初始化函数 */
+ 271          void Timer0Init(void)   //1毫秒@12.000MHz
+ 272          {
+ 273   1        AUXR &= 0x7F;   //定时器时钟12T模式
+ 274   1        TMOD &= 0xF0;   //设置定时器模式
+ 275   1        TL0 = 0x18;   //设置定时初始值
+ 276   1        TH0 = 0xFC;   //设置定时初始值
+ 277   1        TF0 = 0;    //清除TF0标志
+ 278   1        TR0 = 1;    //定时器0开始计时
+ 279   1        EA = 1;
+ 280   1        ET0 = 1;
+ 281   1      }
+ 282          
+ 283          /* 定时器0服务函数 */
+ 284          void Timer0Server() interrupt 1{
+ 285   1        if(++Key_Slow_Down == 10)Key_Slow_Down = 0;
+ 286   1        if(++Seg_Slow_Down == 500)Seg_Slow_Down = 0;
+ 287   1        if(++Seg_Pos == 8)Seg_Pos = 0;
+ 288   1        Seg_Disp(Seg_Pos,Seg_Buf[Seg_Pos],Seg_Point[Seg_Pos]);
+ 289   1        Led_Disp(Seg_Pos,Led_Buf[Seg_Pos]);
+ 290   1        if(Seg_Index != 0){
+ 291   2          if(++Timer1000Ms == 1000){
+ 292   3            Timer1000Ms = 0;
+ 293   3            Star_Flag ^= 1;
+ 294   3          }
+ 295   2        }
+ 296   1        
+ 297   1        if(Beep_Flag == 1){
+ 298   2          if(++Timer200Ms == 200){
+ 299   3            Timer200Ms = 0;
+ 300   3            Led_Star_Flag ^= 1;
+ 301   3          }
+C51 COMPILER V9.57.0.0   MAIN                                                              03/06/2024 21:11:00 PAGE 6   
+
+ 302   2        }
+ 303   1        
+ 304   1      }
+ 305          
+ 306          /* 主函数 */
+ 307          void main(){
+ 308   1        System_Init();
+ 309   1        Timer0Init();
+ 310   1        Set_Rtc(ucTime_Set);
+ 311   1        while(1){
+ 312   2          Key_Proc();
+ 313   2          Seg_Proc();
+ 314   2          Led_Proc();
+ 315   2        }
+ 316   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1547    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     53       2
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      3    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
