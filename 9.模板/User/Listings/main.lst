@@ -1,4 +1,4 @@
-C51 COMPILER V9.57.0.0   MAIN                                                              03/09/2024 16:17:05 PAGE 1   
+C51 COMPILER V9.57.0.0   MAIN                                                              03/12/2024 19:37:50 PAGE 1   
 
 
 C51 COMPILER V9.57.0.0, COMPILATION OF MODULE MAIN
@@ -62,7 +62,7 @@ line level    source
   52   1          if(Uart_Slow_Down)return;
   53   1          Uart_Slow_Down = 1;
   54   1      }
-C51 COMPILER V9.57.0.0   MAIN                                                              03/09/2024 16:17:05 PAGE 2   
+C51 COMPILER V9.57.0.0   MAIN                                                              03/12/2024 19:37:50 PAGE 2   
 
   55          /* 其他处理函数 */
   56          void Led_Proc(){
@@ -126,7 +126,7 @@ line level    source
  114   1          UartInit();
  115   1          while(1){
  116   2              Key_Proc();
-C51 COMPILER V9.57.0.0   MAIN                                                              03/09/2024 16:17:05 PAGE 3   
+C51 COMPILER V9.57.0.0   MAIN                                                              03/12/2024 19:37:50 PAGE 3   
 
  117   2              Seg_Proc();
  118   2              Uart_Proc();
